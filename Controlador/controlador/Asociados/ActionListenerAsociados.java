@@ -98,8 +98,7 @@ public class ActionListenerAsociados implements ActionListener {
 				try {
 					this.clinica.registrarAsociado(actual);
 				} catch (AsociadoDuplicadoException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
+					javax.swing.JOptionPane.showMessageDialog(ventanaPrincipal, "ERROR: el DNI indicado ya se encuentra registrado");
 				}
 			    break;
 			case "READ"://el usuario hizo click en el boton "asociados" para modificar el card layout, no hay pop up
@@ -121,7 +120,7 @@ public class ActionListenerAsociados implements ActionListener {
 				try {
 					BD.actualizar(socio);
 				} catch (AsociadoNotFoundException e1) {
-					// TODO Auto-generated catch block
+					// No debería poder entrar acá porque no se puede modificar el DNI con esta opcion
 					e1.printStackTrace();
 				}
 
@@ -159,6 +158,18 @@ public class ActionListenerAsociados implements ActionListener {
 					);
 				popUpEliminar.setVisible(true);
 				break;
+			case "CLEAR":
+	            BD.vaciarTabla(); 
+	            
+	            // Refrescar la vista
+	            // La forma más fácil de renderizar de nuevo es simular que se pulsó el botón "Asociados" (READ).
+	            // Esto recargará el mapa de la BD (ahora vacío) y volverá a pintar el PanelAsociados limpio.
+	            
+	            ActionEvent leerDeNuevo = new ActionEvent(this.ventanaPrincipal.getBoton_navegacionAsociados(), ActionEvent.ACTION_PERFORMED, "READ");
+	            this.actionPerformed(leerDeNuevo);
+	            
+	            javax.swing.JOptionPane.showMessageDialog(ventanaPrincipal, "La tabla ha sido reiniciada correctamente.");
+	            break;
 		}
 		
 	}

@@ -26,7 +26,6 @@ public class ButtonEditor extends AbstractCellEditor implements TableCellEditor 
     private JPanel panel;
     private JButton btnEditar;
     private JTable tabla;
-    private AsociadoDAOMySQL BD;
     
     /**
 	 * Constructor del ButtonEditor.

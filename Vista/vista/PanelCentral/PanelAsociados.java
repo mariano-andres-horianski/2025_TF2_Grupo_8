@@ -16,6 +16,7 @@ import persistencia.DAOAsociadoYDTO.AsociadoDTO;
 import vista.RendererAsociados.ButtonRenderer;
 import vista.RendererAsociados.*;
 import java.awt.Component;
+import java.awt.event.ActionListener;
 
 /**
  * Panel (JPanel) que muestra la gestión de Asociados.
@@ -29,6 +30,7 @@ public class PanelAsociados extends JPanel{
 	private DefaultTableModel modelo;
 	private JTable tabla;
 	private JButton btnAgregar;
+	private JButton btnInitTabla;
 	/**
 	 * Constructor del panel de gestión de asociados.
      *
@@ -49,52 +51,42 @@ public class PanelAsociados extends JPanel{
      * @param controladorAsociados El controlador que gestionará los eventos de este panel.
 	 */
 	public PanelAsociados(HashMap<String, AsociadoDTO> socios, ActionListenerAsociados controladorAsociados) {
-		this.controladorAsociados = controladorAsociados;
-        setLayout(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+	    this.controladorAsociados = controladorAsociados;
+	    setLayout(new BorderLayout());
+	    setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // ---- Botón superior
-        btnAgregar = new JButton("Agregar asociado");
-        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        topPanel.add(btnAgregar);
-        add(topPanel, BorderLayout.NORTH);
+	    // ---- Botón superior
+	    btnAgregar = new JButton("Agregar asociado");
+	    JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+	    topPanel.add(btnAgregar);
+	    add(topPanel, BorderLayout.NORTH);
+	    
+	    // ---- Botón Inicializar Tabla
+	    btnInitTabla = new JButton("Inicializar tabla");
+	    // Configuración del Listener para el Controlador
+	    btnInitTabla.setActionCommand("CLEAR"); // <--- CAMBIO: Comando para el switch
+	    btnInitTabla.addActionListener(controladorAsociados); // <--- CAMBIO: Usamos el controlador principal
+	    topPanel.add(btnInitTabla);
 
-        // ---- Modelo de tabla
-        modelo = new DefaultTableModel(new Object[]{"Nombre y Apellido", "DNI", "Ciudad", "Teléfono", "Domicilio", "Editar","Eliminar"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                // Solo las columna de botones son editables
-                return column == 5 || column == 6;
-            }
-        };
-        // ---- Cargar datos
-        if (socios.isEmpty()) {
-            modelo.addRow(new Object[]{"No hay socios registrados.", "", "", "", "", ""});
-        } else {
-            for (AsociadoDTO s : socios.values()) {
-                modelo.addRow(new Object[]{
-                    s.getNya(),
-                    s.getDni(),
-                    s.getCiudad(),
-                    s.getTelefono(),
-                    s.getDomicilioStr(),
-                    null, // columna de boton editar
-                    null // columna de boton eliminar
-                });
-                
-            }
-        }
+	    // ---- Modelo de tabla
+	    modelo = new DefaultTableModel(new Object[]{"Nombre y Apellido", "DNI", "Ciudad", "Teléfono", "Domicilio", "Editar","Eliminar"}, 0) {
+	        @Override
+	        public boolean isCellEditable(int row, int column) {
+	            return column == 5 || column == 6;
+	        }
+	    };
 
-        // ---- Crear tabla
-        tabla = new JTable(modelo);
-        
-        
-        tabla.getColumn("Editar").setCellRenderer(new ButtonRenderer("Editar"));
-        tabla.getColumn("Editar").setCellEditor(new ButtonEditor(tabla, controladorAsociados, "SELECT_UPDATE"));
-        tabla.getColumn("Eliminar").setCellRenderer(new ButtonRenderer("X"));
-        tabla.getColumn("Eliminar").setCellEditor(new ButtonEditor(tabla, controladorAsociados, "SELECT_DELETE"));
-        
-        add(new JScrollPane(tabla), BorderLayout.CENTER);
+	    // ---- Cargar datos iniciales
+	    refrescarTabla(socios);
+	    // ---- Crear tabla y configurar Renderers
+	    tabla = new JTable(modelo);
+	    tabla.getColumn("Editar").setCellRenderer(new ButtonRenderer("Editar"));
+	    tabla.getColumn("Editar").setCellEditor(new ButtonEditor(tabla, controladorAsociados, "SELECT_UPDATE"));
+	    
+	    tabla.getColumn("Eliminar").setCellRenderer(new ButtonRenderer("X"));
+	    tabla.getColumn("Eliminar").setCellEditor(new ButtonEditor(tabla, controladorAsociados, "SELECT_DELETE"));
+	    
+	    add(new JScrollPane(tabla), BorderLayout.CENTER);
 	}
 	/**
 	 * 
@@ -138,14 +130,20 @@ public class PanelAsociados extends JPanel{
 	 * </pre>
 	 * @param socios El HashMap actualizado de AsociadoDTO.
 	 */
-	public void refrescarTabla(HashMap<String,AsociadoDTO> socios) {
-	    modelo.setRowCount(0); // borrar
-	    socios.values().forEach(s ->
-	        modelo.addRow(new Object[]{
-	            s.getNya(), s.getDni(), s.getCiudad(),
-	            s.getTelefono(), s.getDomicilioStr()
-	        })
-	    );
+	public void refrescarTabla(HashMap<String, AsociadoDTO> socios) {
+	    modelo.setRowCount(0); // Limpiar tabla
+	    
+	   socios.values().forEach(s ->
+            modelo.addRow(new Object[]{
+                s.getNya(), 
+                s.getDni(), 
+                s.getCiudad(),
+                s.getTelefono(), 
+                s.getDomicilioStr(),
+                null,
+                null 
+            })
+        );
 	}
 
 }
